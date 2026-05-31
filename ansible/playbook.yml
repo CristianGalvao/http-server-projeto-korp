@@ -1,0 +1,27 @@
+- name: Deploy do Projeto Korp
+  hosts: servidores
+  tasks:
+    - name: Garantir que o Docker está instalado
+      apt:
+        name: [docker.io, docker-compose]
+        state: present
+        update_cache: yes
+      become: yes
+
+    - name: Criar diretório do projeto
+      file:
+        path: /opt/projeto-korp
+        state: directory
+      become: yes
+
+    - name: Copiar arquivos para o servidor
+      copy:
+        src: ../
+        dest: /opt/projeto-korp/
+      become: yes
+
+    - name: Subir containers
+      command: docker-compose up -d --build
+      args:
+        chdir: /opt/projeto-korp
+        
